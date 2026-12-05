@@ -1,0 +1,6 @@
+flask
+Flask-Login
+pymongo
+python-dotenv
+pytest
+pytest-cov
