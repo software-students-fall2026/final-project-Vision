@@ -1,9 +1,12 @@
 import os
+from datetime import datetime, timezone
 import pymongo
 import gridfs
+import requests
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, Response
+from flask import Flask, abort, render_template, request, redirect, url_for, Response
 from bson.objectid import ObjectId
+from bson.errors import InvalidId
 import flask_login
 from werkzeug.security import generate_password_hash, check_password_hash
 from pymongo.errors import DuplicateKeyError
@@ -23,6 +26,9 @@ fs = gridfs.GridFS(db) if isinstance(db, Database) else None
 
 users = db.users
 users.create_index("email", unique = True)
+
+db.images.create_index([("user_id", pymongo.ASCENDING), ("created_at", pymongo.DESCENDING)])
+ML_CLIENT_URL = os.getenv("ML_CLIENT_URL", "http://localhost:5002")
 
 login_manager = flask_login.LoginManager()
 login_manager.init_app(app)
@@ -157,6 +163,78 @@ def get_image(file_id):
 
     res = fs.get(oid)
     return Response(res.read(), mimetype=res.content_type or "application/octet-stream")
+
+def find_own_image(image_id):
+    """Return the current user's image document, or None."""
+    try:
+        oid = ObjectId(image_id)
+    except (InvalidId, TypeError):
+        return None
+    return db.images.find_one({"_id": oid, "user_id": flask_login.current_user.id})
+
+
+def request_classification(data, filename):
+    """Send image bytes to the ML client. Returns (label, confidence)."""
+    resp = requests.post(
+        f"{ML_CLIENT_URL}/classify",
+        files={"image": (filename, data)},
+        timeout=60,
+    )
+    resp.raise_for_status()
+    body = resp.json()
+    return body["label"], float(body["confidence"])
+
+
+@app.route("/images/<image_id>")
+@flask_login.login_required
+def image_detail(image_id):
+    img = find_own_image(image_id)
+    if img is None:
+        abort(404)
+    return render_template("detail.html", image=img)
+
+
+@app.route("/images/<image_id>/edit", methods=["GET", "POST"])
+@flask_login.login_required
+def edit_image(image_id):
+    img = find_own_image(image_id)
+    if img is None:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template("edit.html", image=img)
+
+    title = request.form.get("title", "").strip()
+    misc = request.form.get("misc", "").strip()
+    if not title:
+        return render_template("edit.html", image=img, error="Title is required."), 400
+
+    db.images.update_one(
+        {"_id": img["_id"]},
+        {"$set": {"title": title, "misc": misc, "updated_at": datetime.now(timezone.utc)}},
+    )
+    return redirect(url_for("image_detail", image_id=image_id))
+
+
+@app.route("/images/<image_id>/classify", methods=["POST"])
+@flask_login.login_required
+def classify_image(image_id):
+    img = find_own_image(image_id)
+    if img is None:
+        abort(404)
+
+    update = {"updated_at": datetime.now(timezone.utc)}
+    try:
+        data = fs.get(img["file_id"]).read()
+        label, confidence = request_classification(data, img["filename"])
+        update.update(
+            {"classification": label, "confidence": confidence, "classified_at": update["updated_at"]}
+        )
+    except (requests.RequestException, KeyError, ValueError, gridfs.errors.NoFile):
+        update.update({"classification": "error", "confidence": None})
+
+    db.images.update_one({"_id": img["_id"]}, {"$set": update})
+    return redirect(url_for("image_detail", image_id=image_id))
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
