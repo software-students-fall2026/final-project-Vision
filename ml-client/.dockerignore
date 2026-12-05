@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+sample.jpg
+sample_ai.jpg
+sample_ai2.jpg
+.DS_Store
+.env

@@ -1,0 +1,6 @@
+transformers
+torch
+Pillow
+Flask
+pytest
+pytest-cov
