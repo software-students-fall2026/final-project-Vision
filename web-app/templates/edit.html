@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <title>Edit {{ image.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Edit image</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>Title <input name="title" value="{{ image.title }}" maxlength="100" required></label>
+    <label>Notes <input name="misc" value="{{ image.misc or '' }}"></label>
+    <button type="submit">Save</button>
+  </form>
+  <a href="{{ url_for('image_detail', image_id=image._id) }}">Cancel</a>
+</body>
+</html>
