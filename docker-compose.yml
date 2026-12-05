@@ -1,0 +1,14 @@
+services:
+  mongodb:
+    image: mongo:7
+  ml-client:
+    build: ./ml-client
+  web-app:
+    build: ./web-app
+    ports: ["5000:5000"]
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DBNAME: vision
+      SECRET_KEY: change-me
+      ML_CLIENT_URL: http://ml-client:5002
+    depends_on: [mongodb, ml-client]
