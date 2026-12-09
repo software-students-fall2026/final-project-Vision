@@ -1,8 +1,11 @@
 services:
   mongodb:
     image: mongo:7
+    volumes:
+      - mongo_data:/data/db
   ml-client:
     build: ./ml-client
+    ports: ["5002:5002"]
   web-app:
     build: ./web-app
     ports: ["5000:5000"]
@@ -12,3 +15,6 @@ services:
       SECRET_KEY: change-me
       ML_CLIENT_URL: http://ml-client:5002
     depends_on: [mongodb, ml-client]
+    
+volumes:
+  mongo_data:
