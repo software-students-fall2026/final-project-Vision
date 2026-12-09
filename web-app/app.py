@@ -125,11 +125,15 @@ def add():
     if not title or not file or not file.filename:
         return redirect(url_for("home"))
 
+    data = file.read()
+
     file_id = fs.put(
-        file.read(),
+        data,
         filename=file.filename,
         content_type=file.mimetype,
     )
+
+    label, score = request_classification(data, file.filename)
 
     db.images.insert_one({
         "user_id": flask_login.current_user.id,
@@ -137,7 +141,8 @@ def add():
         "misc": misc,
         "filename": file.filename,
         "file_id": file_id,
-        "classification": "pending",
+        "classification": label,
+        "confidence": round(float(score) * 100, 2),
     })
 
     return redirect(url_for("home"))

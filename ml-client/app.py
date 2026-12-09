@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify
 from PIL import UnidentifiedImageError
-from classifier import classify_image
+from classifier import classify_image, get_classifier
+
+get_classifier()
 
 app = Flask(__name__)
 
