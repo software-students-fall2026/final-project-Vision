@@ -1,9 +1,11 @@
 ![ML Client CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml/badge.svg)
 ![Web App CI](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml/badge.svg)
 
-# Final Project
+# Vision
 
-An exercise to put to practice software development teamwork, subsystem communication, containers, deployment, and CI/CD pipelines. See [instructions](./instructions.md) for details.
+## Description
+
+Vision is a web application that detects whether images are AI-generated or human-created. Users can create accounts, upload images, view classification results and confidence scores, and manage their uploaded images. The application uses a machine learning subsystem powered by a pretrained Hugging Face image-classification model.
 
 ## Teammates
 
@@ -11,3 +13,116 @@ An exercise to put to practice software development teamwork, subsystem communic
 - [Amitav Narayan](https://github.com/AmitavNarayan)
 - [Robert Fang](https://github.com/rfang1224)
 - [Sean Alliman](https://github.com/SeanA12)
+
+## Docker Images
+
+- **Web App:** [DockerHub](https://hub.docker.com/r/YOUR_USERNAME/YOUR_WEB_APP_IMAGE)
+- **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/YOUR_USERNAME/vision-ml-client)
+
+## Setup and Running
+
+### Prerequisites
+
+- Git
+- Docker
+- Docker Compose
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/software-students-fall2026/final-project-Vision.git
+cd final-project-Vision
+```
+
+### 2. Configure Environment Variables
+
+The web application requires the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `MONGO_URI` | MongoDB connection string |
+| `MONGO_DBNAME` | MongoDB database name |
+| `SECRET_KEY` | Flask session security key |
+| `ML_CLIENT_URL` | URL of the ML classification service |
+
+Docker Compose configures these automatically. For local development outside Docker, create `web-app/.env`:
+
+```env
+MONGO_URI=mongodb://localhost:27017
+MONGO_DBNAME=vision
+SECRET_KEY=change-me
+ML_CLIENT_URL=http://localhost:5002
+```
+
+For production, replace `change-me` with a secure secret key.
+
+### 3. Build and Run
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+This starts three services:
+
+- **MongoDB:** Database and image storage.
+- **ML Client:** Image classification service.
+- **Web App:** Flask application.
+
+MongoDB data is persisted using the `mongo_data` Docker volume.
+
+### 4. Initialize the Database
+
+Run:
+
+```bash
+docker compose exec web-app python seed.py
+```
+
+This creates a demo account and two sample image records.
+
+Demo credentials:
+
+- **Username:** `demo`
+- **Password:** `demo1234`
+
+### 5. Access the Application
+
+Open:
+
+http://localhost:5000
+
+## Subsystems
+
+### Web App
+
+The Flask web application provides user registration, authentication, image uploads, image storage through MongoDB GridFS, classification results, and image management.
+
+**Dependencies:** Flask, Flask-Login, PyMongo, python-dotenv, requests, pytest, pytest-cov, mongomock.
+
+**Port:** `5000`
+
+### ML Client
+
+The ML subsystem classifies images as AI-generated or human-created using the pretrained [Ateeqq/ai-vs-human-image-detector](https://huggingface.co/Ateeqq/ai-vs-human-image-detector) model.
+
+The model is loaded using Hugging Face Transformers and initialized when the first classification request is received.
+
+**Dependencies:** Transformers, PyTorch (CPU), Pillow, Flask, pytest, pytest-cov.
+
+**Port:** `5002`
+
+## Running Tests
+
+Web App:
+
+```bash
+docker compose exec web-app pytest
+```
+
+ML Client:
+
+```bash
+docker compose run --rm ml-client python -m pytest tests/ --cov=classifier --cov=app --cov-report=term-missing
+```
