@@ -16,8 +16,8 @@ Vision is a web application that detects whether images are AI-generated or huma
 
 ## Docker Images
 
-- **Web App:** [DockerHub](https://hub.docker.com/r/YOUR_USERNAME/YOUR_WEB_APP_IMAGE)
-- **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/YOUR_USERNAME/vision-ml-client)
+- **Web App:** [DockerHub](https://hub.docker.com/r/rf2789/vision-web-app)
+- **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/seana12/vision-ml-client)
 
 ## Setup and Running
 
