@@ -1,11 +1,11 @@
-![ML Client CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml/badge.svg)
-![Web App CI](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml/badge.svg)
+[![ML Client CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml)
+[![Web App CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml)
 
 # Vision
 
 ## Description
 
-Vision is a web application that detects whether images are AI-generated or human-created. Users can create accounts, upload images, view classification results and confidence scores, and manage their uploaded images. The application uses a machine learning subsystem powered by a pretrained Hugging Face image-classification model.
+Vision is a web application that detects whether images are AI-generated or human-created. Users can create accounts, upload images, view classification results and confidence scores, and edit or delete their uploaded images. The application uses a machine learning subsystem powered by a pretrained Hugging Face image-classification model.
 
 ## Teammates
 
@@ -19,13 +19,39 @@ Vision is a web application that detects whether images are AI-generated or huma
 - **Web App:** [DockerHub](https://hub.docker.com/r/rf2789/vision-web-app)
 - **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/seana12/vision-ml-client)
 
-## Setup and Running
+## Live Deployment
+
+Vision is hosted on a DigitalOcean Ubuntu Droplet using Docker Compose.
+
+**Deployed Application:** http://192.241.177.147
+
+The deployment consists of three containerized subsystems:
+- Web Application
+- ML Client
+- MongoDB
+
+## CI/CD Pipeline
+
+Both custom subsystems have independent GitHub Actions workflows.
+
+Each workflow:
+- Builds its Docker image.
+- Runs automated unit tests.
+- Enforces a minimum of 80% code coverage.
+- Publishes the Docker image to Docker Hub on pushes to main.
+- Automatically deploys the updated container to DigitalOcean.
+
+Deployment uses SSH authentication and GitHub Actions secrets. MongoDB and the ML client remain accessible only within the server's internal Docker network.
+
+The live deployment is intended for temporary demonstration. Use disposable test credentials and non-sensitive images because HTTPS is not configured.
 
 ### Prerequisites
 
 - Git
 - Docker
 - Docker Compose
+
+## Setup and Running
 
 ### 1. Clone the Repository
 
@@ -36,25 +62,24 @@ cd final-project-Vision
 
 ### 2. Configure Environment Variables
 
-The web application requires the following environment variables:
+An env.example file with dummy values is included in the root of the repo
+
+The web app must use the following environment variables
 
 | Variable | Description |
 |---|---|
-| `MONGO_URI` | MongoDB connection string |
-| `MONGO_DBNAME` | MongoDB database name |
-| `SECRET_KEY` | Flask session security key |
-| `ML_CLIENT_URL` | URL of the ML classification service |
+| `MONGO_URI` | A connection string used to connect to the MongoDB database |
+| `MONGO_DBNAME` | Name of the MongoDB database used to store application data and GridFS files |
+| `SECRET_KEY` | A secret key used by Flask for user authentication |
+| `ML_CLIENT_URL` | The base URL of the ML classification service used to analyze images |
 
-Docker Compose configures these automatically. For local development outside Docker, create `web-app/.env`:
+Docker Compose configures these automatically. 
 
-```env
-MONGO_URI=mongodb://localhost:27017
-MONGO_DBNAME=vision
-SECRET_KEY=change-me
-ML_CLIENT_URL=http://localhost:5002
+For local development, copy the contents of `env.example` from the repo root to a `.env` file and update the values as needed
+
+```bash
+cp env.example .env
 ```
-
-For production, replace `change-me` with a secure secret key.
 
 ### 3. Build and Run
 
@@ -64,11 +89,11 @@ From the repository root:
 docker compose up --build
 ```
 
-This starts three services:
+System Architecture:
 
-- **MongoDB:** Database and image storage.
-- **ML Client:** Image classification service.
-- **Web App:** Flask application.
+- **MongoDB:** Database and image storage with GridFS.
+- **ML Client:** Image classification service with confidence.
+- **Web App:** Flask application for the Web App.
 
 MongoDB data is persisted using the `mongo_data` Docker volume.
 
@@ -79,8 +104,6 @@ Run:
 ```bash
 docker compose exec web-app python seed.py
 ```
-
-This creates a demo account and two sample image records.
 
 Demo credentials:
 
@@ -97,11 +120,11 @@ http://localhost:5000
 
 ### Web App
 
-The Flask web application provides user registration, authentication, image uploads, image storage through MongoDB GridFS, classification results, and image management.
-
-**Dependencies:** Flask, Flask-Login, PyMongo, python-dotenv, requests, pytest, pytest-cov, mongomock.
+The Flask web application provides user registration, authentication, image uploads, image storage through GridFS, classification results, and image management.
 
 **Port:** `5000`
+
+Install dependencies from web-app/requirements.txt
 
 ### ML Client
 
@@ -109,9 +132,9 @@ The ML subsystem classifies images as AI-generated or human-created using the pr
 
 The model is loaded using Hugging Face Transformers and initialized when the first classification request is received.
 
-**Dependencies:** Transformers, PyTorch (CPU), Pillow, Flask, pytest, pytest-cov.
-
 **Port:** `5002`
+
+Install dependencies from ml-client/requirements.txt
 
 ## Running Tests
 
