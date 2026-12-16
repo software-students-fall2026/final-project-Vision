@@ -1,5 +1,5 @@
-![ML Client CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml/badge.svg)
-![Web App CI](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml/badge.svg)
+[![ML Client CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/ml-client.yml)
+[![Web App CI/CD](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-Vision/actions/workflows/web-app.yml)
 
 # Vision
 
@@ -20,6 +20,36 @@ Vision is a web application that detects whether images are AI-generated or huma
 - **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/seana12/vision-ml-client)
 
 ## Setup and Running
+
+## Live Deployment
+
+Vision is hosted on a DigitalOcean Ubuntu Droplet using Docker Compose.
+
+**Deployed Application:** http://192.241.177.147
+
+The deployment consists of three containerized subsystems:
+- Web Application
+- ML Client
+- MongoDB
+
+## CI/CD Pipeline
+
+Both custom subsystems have independent GitHub Actions workflows.
+
+Each workflow:
+- Builds its Docker image.
+- Runs automated unit tests.
+- Enforces a minimum of 80% code coverage.
+- Publishes the Docker image to Docker Hub on pushes to main.
+- Automatically deploys the updated container to DigitalOcean.
+
+Deployment uses SSH authentication and GitHub Actions secrets.
+MongoDB and the ML client remain accessible only within the
+server's internal Docker network.
+
+The live deployment is intended for temporary demonstration.
+Use disposable test credentials and non-sensitive images
+because HTTPS is not configured.
 
 ### Prerequisites
 
