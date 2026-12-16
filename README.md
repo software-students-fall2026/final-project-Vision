@@ -19,8 +19,6 @@ Vision is a web application that detects whether images are AI-generated or huma
 - **Web App:** [DockerHub](https://hub.docker.com/r/rf2789/vision-web-app)
 - **ML Client:** [DockerHub – vision-ml-client](https://hub.docker.com/r/seana12/vision-ml-client)
 
-## Setup and Running
-
 ## Live Deployment
 
 Vision is hosted on a DigitalOcean Ubuntu Droplet using Docker Compose.
@@ -43,7 +41,7 @@ Each workflow:
 - Publishes the Docker image to Docker Hub on pushes to main.
 - Automatically deploys the updated container to DigitalOcean.
 
-Deployment uses SSH authentication and GitHub Actions secrets. MongoDB and the ML client remain accessible only within theserver's internal Docker network.
+Deployment uses SSH authentication and GitHub Actions secrets. MongoDB and the ML client remain accessible only within the server's internal Docker network.
 
 The live deployment is intended for temporary demonstration. Use disposable test credentials and non-sensitive images because HTTPS is not configured.
 
@@ -52,6 +50,8 @@ The live deployment is intended for temporary demonstration. Use disposable test
 - Git
 - Docker
 - Docker Compose
+
+## Setup and Running
 
 ### 1. Clone the Repository
 
@@ -75,16 +75,11 @@ The web app must use the following environment variables
 
 Docker Compose configures these automatically. 
 
-For local development outside Docker, create `web-app/.env`:
+For local development, copy the contents of `env.example` from the repo root to a `.env` file and update the values as needed
 
-```env
-MONGO_URI=mongodb://localhost:27017
-MONGO_DBNAME=vision
-SECRET_KEY=change-me
-ML_CLIENT_URL=http://localhost:5002
+```bash
+cp env.example .env
 ```
-
-Before deploying to production, replace `change-me` with a secure secret key.
 
 ### 3. Build and Run
 
@@ -94,7 +89,7 @@ From the repository root:
 docker compose up --build
 ```
 
-This starts three services:
+System Architecture:
 
 - **MongoDB:** Database and image storage with GridFS.
 - **ML Client:** Image classification service with confidence.
@@ -127,9 +122,9 @@ http://localhost:5000
 
 The Flask web application provides user registration, authentication, image uploads, image storage through GridFS, classification results, and image management.
 
-**Dependencies:** Flask, Flask-Login, PyMongo, python-dotenv, requests, pytest, pytest-cov, mongomock.
-
 **Port:** `5000`
+
+Install dependencies from web-app/requirements.txt
 
 ### ML Client
 
@@ -137,9 +132,9 @@ The ML subsystem classifies images as AI-generated or human-created using the pr
 
 The model is loaded using Hugging Face Transformers and initialized when the first classification request is received.
 
-**Dependencies:** Transformers, PyTorch (CPU), Pillow, Flask, pytest, pytest-cov.
-
 **Port:** `5002`
+
+Install dependencies from ml-client/requirements.txt
 
 ## Running Tests
 
