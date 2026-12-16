@@ -35,3 +35,17 @@ jobs:
         run: |
           docker tag vision-ml-client "$DOCKERHUB_USERNAME/vision-ml-client:latest"
           docker push "$DOCKERHUB_USERNAME/vision-ml-client:latest"
+      - name: Deploy ML Client to DigitalOcean
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+          DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+          DROPLET_KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DROPLET_SSH_KEY" > ~/.ssh/vision_deploy
+          printf '%s\n' "$DROPLET_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/vision_deploy ~/.ssh/known_hosts
+          ssh -i ~/.ssh/vision_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes "$DROPLET_USER@$DROPLET_HOST" 'sudo -n /usr/local/bin/vision-deploy ml-client'
