@@ -5,7 +5,7 @@
 
 ## Description
 
-Vision is a web application that detects whether images are AI-generated or human-created. Users can create accounts, upload images, view classification results and confidence scores, and manage their uploaded images. The application uses a machine learning subsystem powered by a pretrained Hugging Face image-classification model.
+Vision is a web application that detects whether images are AI-generated or human-created. Users can create accounts, upload images, view classification results and confidence scores, and edit or delete their uploaded images. The application uses a machine learning subsystem powered by a pretrained Hugging Face image-classification model.
 
 ## Teammates
 
@@ -43,13 +43,9 @@ Each workflow:
 - Publishes the Docker image to Docker Hub on pushes to main.
 - Automatically deploys the updated container to DigitalOcean.
 
-Deployment uses SSH authentication and GitHub Actions secrets.
-MongoDB and the ML client remain accessible only within the
-server's internal Docker network.
+Deployment uses SSH authentication and GitHub Actions secrets. MongoDB and the ML client remain accessible only within theserver's internal Docker network.
 
-The live deployment is intended for temporary demonstration.
-Use disposable test credentials and non-sensitive images
-because HTTPS is not configured.
+The live deployment is intended for temporary demonstration. Use disposable test credentials and non-sensitive images because HTTPS is not configured.
 
 ### Prerequisites
 
@@ -66,16 +62,20 @@ cd final-project-Vision
 
 ### 2. Configure Environment Variables
 
-The web application requires the following environment variables:
+An env.example file with dummy values is included in the root of the repo
+
+The web app must use the following environment variables
 
 | Variable | Description |
 |---|---|
-| `MONGO_URI` | MongoDB connection string |
-| `MONGO_DBNAME` | MongoDB database name |
-| `SECRET_KEY` | Flask session security key |
-| `ML_CLIENT_URL` | URL of the ML classification service |
+| `MONGO_URI` | A connection string used to connect to the MongoDB database |
+| `MONGO_DBNAME` | Name of the MongoDB database used to store application data and GridFS files |
+| `SECRET_KEY` | A secret key used by Flask for user authentication |
+| `ML_CLIENT_URL` | The base URL of the ML classification service used to analyze images |
 
-Docker Compose configures these automatically. For local development outside Docker, create `web-app/.env`:
+Docker Compose configures these automatically. 
+
+For local development outside Docker, create `web-app/.env`:
 
 ```env
 MONGO_URI=mongodb://localhost:27017
@@ -84,7 +84,7 @@ SECRET_KEY=change-me
 ML_CLIENT_URL=http://localhost:5002
 ```
 
-For production, replace `change-me` with a secure secret key.
+Before deploying to production, replace `change-me` with a secure secret key.
 
 ### 3. Build and Run
 
@@ -96,9 +96,9 @@ docker compose up --build
 
 This starts three services:
 
-- **MongoDB:** Database and image storage.
-- **ML Client:** Image classification service.
-- **Web App:** Flask application.
+- **MongoDB:** Database and image storage with GridFS.
+- **ML Client:** Image classification service with confidence.
+- **Web App:** Flask application for the Web App.
 
 MongoDB data is persisted using the `mongo_data` Docker volume.
 
@@ -109,8 +109,6 @@ Run:
 ```bash
 docker compose exec web-app python seed.py
 ```
-
-This creates a demo account and two sample image records.
 
 Demo credentials:
 
@@ -127,7 +125,7 @@ http://localhost:5000
 
 ### Web App
 
-The Flask web application provides user registration, authentication, image uploads, image storage through MongoDB GridFS, classification results, and image management.
+The Flask web application provides user registration, authentication, image uploads, image storage through GridFS, classification results, and image management.
 
 **Dependencies:** Flask, Flask-Login, PyMongo, python-dotenv, requests, pytest, pytest-cov, mongomock.
 
